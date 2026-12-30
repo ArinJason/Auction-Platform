@@ -51,9 +51,10 @@ MongoDB, and Mongoose backend.
    ```
 
    The seed includes twenty listings (ten per seller), examples of all three
-   auction formats, competing offers, completed sale history, five buyers, and
-   two sellers. Every buyer has bid activity. The command refuses non-local
-   MongoDB hosts and prints credentials only for accounts it creates.
+   auction formats with public Unsplash image links, competing offers,
+   completed sale history, five buyers, and two sellers. Every buyer has bid
+   activity. The command refuses non-local MongoDB hosts and prints credentials
+   only for accounts it creates.
    Rerunning it preserves existing demo-account passwords.
 
 3. In a second terminal, install and start the frontend:
@@ -66,6 +67,59 @@ MongoDB, and Mongoose backend.
 
    The frontend uses the API at `http://localhost:5000/api` by default.
    `frontend/.env.example` documents the optional `VITE_API_URL` override.
+
+Demo listing photos are served from Unsplash URLs, so the interface needs an
+internet connection to display them. Sellers can provide their own public
+image URLs when creating or editing listings.
+
+## Demo accounts and review walkthrough
+
+The local seed creates these seven demo accounts. The `.local` email addresses
+are placeholders and cannot receive email.
+
+| Role | Demo account | Login email |
+| --- | --- | --- |
+| Seller | AuctionX Demo Seller | `demo-seller@auctionx.local` |
+| Seller | AuctionX Demo Seller Two | `demo-seller-2@auctionx.local` |
+| Buyer | AuctionX Demo Buyer | `demo-buyer@auctionx.local` |
+| Buyer | AuctionX Collector | `demo-collector@auctionx.local` |
+| Buyer | AuctionX Demo Buyer Three | `demo-buyer-3@auctionx.local` |
+| Buyer | AuctionX Demo Buyer Four | `demo-buyer-4@auctionx.local` |
+| Buyer | AuctionX Demo Buyer Five | `demo-buyer-5@auctionx.local` |
+
+For the already-seeded local demo database, all seven accounts use the password
+`12345678`. This is an intentionally public, disposable demo credential; never
+use it for a deployed service. When seeding a fresh database, the script
+generates a random password for each newly created account and prints it in the
+seed command output. Save those credentials privately. Rerunning the seed
+preserves passwords already set on existing accounts. The seed refuses
+non-local MongoDB hosts.
+
+### Try the seller experience
+
+1. Sign in with either seller email and its local demo password.
+2. Open the seller dashboard to review that seller's ten seeded listings,
+   inventory quantities, auction status, and sales summary.
+3. Open a listing to edit its details or image URL, or create a new listing
+   with an Unsplash or other public image URL.
+4. Sellers can manage only their own products. A product with bid history
+   cannot be deleted.
+
+### Try the buyer experience
+
+1. Sign in with any of the five buyer emails above. Each buyer has seeded bid
+   activity.
+2. Browse active auctions and open a listing to review its image, opening
+   amount, current activity, and auction format.
+3. For a traditional auction, submit an amount at least equal to the opening
+   price; after the first bid, meet the current bid plus the listed increment.
+4. For a reverse auction, start at or below the opening ceiling; later offers
+   must undercut the current lowest offer by the required increment.
+5. For a sealed auction, submit one private offer. Competing offers and their
+   amounts stay hidden.
+6. Visit the buyer dashboard to review the bid timeline and progression chart,
+   active offers, and any won auctions. The seed includes a completed auction
+   so the win-history view has an example.
 
 ## Email notifications
 

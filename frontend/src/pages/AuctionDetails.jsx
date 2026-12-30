@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import API, { getAssetUrl } from "../api";
+import API from "../api";
+import { getProductImageUrl } from "../productImages";
 import "./AuctionDetails.css";
 import ProfileGreeting from "../ProfileGreeting";
 import LogoutButton from "../LogoutButton";
@@ -55,9 +56,7 @@ const AuctionDetails = () => {
 
   const product = auction.productId;
 
-  const image = product?.images?.[0];
-
-  const imageUrl = getAssetUrl(image);
+  const imageUrl = getProductImageUrl(product);
 
   const currentBid =
     Number(auction.highestBid) > 0
@@ -164,19 +163,13 @@ const AuctionDetails = () => {
 
       <main className="auction-details-container">
         <div className="auction-details-image">
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={product?.title || "Auction item"}
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-          ) : (
-            <div className="no-auction-image">
-              No image available
-            </div>
-          )}
+          <img
+            src={imageUrl}
+            alt={product?.title || "Auction item"}
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
         </div>
 
         <div className="auction-details-info">

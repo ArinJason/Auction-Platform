@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import API, { getAssetUrl } from "../api";
+import { Link, useSearchParams } from "react-router-dom";
+import API from "../api";
+import { getProductImageUrl } from "../productImages";
 import "./BrowseAuctions.css";
 import ProfileGreeting from "../ProfileGreeting";
 import LogoutButton from "../LogoutButton";
@@ -31,9 +32,10 @@ const BrowseAuctions = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [maxPrice, setMaxPrice] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedCategories = searchParams.getAll("category");
   const currentUser = JSON.parse(localStorage.getItem("user") || "null");
 
   useEffect(() => {
@@ -72,6 +74,11 @@ const BrowseAuctions = () => {
   );
   const priceLimit = maxPrice ?? highestPrice;
 
+  const categoryIsSelected = (category) =>
+    selectedCategories.some(
+      (selected) => selected.toLowerCase() === category.toLowerCase()
+    );
+
   const filteredAuctions = auctions.filter((auction) => {
     const title = auction.productId?.title || "Untitled Auction";
     const category = auction.productId?.category || "";
@@ -82,7 +89,7 @@ const BrowseAuctions = () => {
 
     return (
       (!search || `${title} ${category}`.toLowerCase().includes(search.toLowerCase())) &&
-      (!selectedCategories.length || selectedCategories.includes(category)) &&
+      (!selectedCategories.length || categoryIsSelected(category)) &&
       (!selectedTypes.length || selectedTypes.includes(type)) &&
       currentBid <= priceLimit
     );
@@ -96,11 +103,25 @@ const BrowseAuctions = () => {
     );
   };
 
+  const toggleCategory = (category) => {
+    const nextCategories = categoryIsSelected(category)
+      ? selectedCategories.filter(
+          (selected) => selected.toLowerCase() !== category.toLowerCase()
+        )
+      : [...selectedCategories, category];
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.delete("category");
+    nextCategories.forEach((value) => nextSearchParams.append("category", value));
+    setSearchParams(nextSearchParams, { replace: true });
+  };
+
   const clearFilters = () => {
     setSearch("");
-    setSelectedCategories([]);
     setSelectedTypes([]);
     setMaxPrice(null);
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.delete("category");
+    setSearchParams(nextSearchParams, { replace: true });
   };
 
   const getCurrentBid = (auction) =>
@@ -163,10 +184,8 @@ const BrowseAuctions = () => {
               <label className="filter-option" key={category}>
                 <input
                   type="checkbox"
-                  checked={selectedCategories.includes(category)}
-                  onChange={() =>
-                    toggleFilter(category, selectedCategories, setSelectedCategories)
-                  }
+                  checked={categoryIsSelected(category)}
+                  onChange={() => toggleCategory(category)}
                 />
                 <span>{category}</span>
               </label>
@@ -211,7 +230,13 @@ const BrowseAuctions = () => {
           <div className="browse-heading">
             <div>
               <p className="browse-eyebrow">A considered collection</p>
-              <h1 id="browse-title">Contemporary Collectibles Auction</h1>
+              <h1 id="browse-title">
+                {selectedCategories.length === 1
+                  ? `${selectedCategories[0]} Auctions`
+                  : selectedCategories.length
+                    ? "Filtered Auctions"
+                    : "Live Auctions"}
+              </h1>
               <p>Discover remarkable pieces from independent sellers and collectors.</p>
             </div>
             <p className="browse-result-count">
@@ -242,8 +267,7 @@ const BrowseAuctions = () => {
             <div className="browse-auction-grid">
               {filteredAuctions.map((auction) => {
                 const title = auction.productId?.title || "Untitled Auction";
-                const image = auction.productId?.images?.[0];
-                const imageUrl = image ? getAssetUrl(image) : null;
+                const imageUrl = getProductImageUrl(auction.productId);
                 const isSealedAuction = auction.auctionType === "sealed";
                 const isReverseAuction = auction.auctionType === "reverse";
                 const hasBids = Number(auction.bidCount) > 0;
@@ -260,18 +284,15 @@ const BrowseAuctions = () => {
                       to={`/auctions/${auction._id}`}
                       aria-label={`View ${title}`}
                     >
-                      {imageUrl ? (
-                        <img
-                          className="browse-auction-image"
-                          src={imageUrl}
-                          alt={title}
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                          }}
-                        />
-                      ) : (
-                        <span className="browse-image-placeholder">AuctionX</span>
-                      )}
+                      <img
+                        className="browse-auction-image"
+                        src={imageUrl}
+                        alt={title}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
                       <span className="auction-time">{getTimeRemaining(auction.endTime)}</span>
                       <span className="auction-favorite" aria-hidden="true">♡</span>
                       <span className="auction-live"><i /> Live auction</span>

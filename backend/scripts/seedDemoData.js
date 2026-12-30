@@ -11,6 +11,9 @@ const Product = require('../models/Product');
 const Auction = require('../models/Auction');
 const Bid = require('../models/Bid');
 
+const unsplashImage = (photo) =>
+  `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=1200&q=85`;
+
 const demoUsers = [
   { name: 'AuctionX Demo Seller', email: 'demo-seller@auctionx.local', role: 'seller' },
   { name: 'AuctionX Demo Seller Two', email: 'demo-seller-2@auctionx.local', role: 'seller' },
@@ -24,6 +27,7 @@ const demoUsers = [
 const listings = [
   {
     title: 'Demo · Vintage 35mm Film Camera',
+    imageUrl: unsplashImage('photo-1516035069371-29a1b244cc32'),
     category: 'Collectibles',
     condition: 'Good',
     description: 'A beautifully preserved classic film camera, cleaned and ready for its next collector.',
@@ -37,6 +41,7 @@ const listings = [
   },
   {
     title: 'Demo · Studio Wireless Headphones',
+    imageUrl: unsplashImage('photo-1505740420928-5e560c06d30e'),
     category: 'Electronics',
     condition: 'Like new',
     description: 'Comfortable over-ear headphones with detailed sound and a long-lasting battery.',
@@ -49,6 +54,7 @@ const listings = [
   },
   {
     title: 'Demo · Heritage Automatic Watch',
+    imageUrl: unsplashImage('photo-1523275335684-37898b6baf30'),
     category: 'Fashion',
     condition: 'Good',
     description: 'An elegant automatic timepiece offered through private, sealed bids.',
@@ -61,6 +67,7 @@ const listings = [
   },
   {
     title: 'Demo · Mid-century Table Lamp',
+    imageUrl: unsplashImage('photo-1507473885765-e6ed057f782c'),
     category: 'Home',
     condition: 'Fair',
     description: 'A warm mid-century accent lamp with a timeless silhouette.',
@@ -75,6 +82,7 @@ const listings = [
   },
   {
     title: 'Demo · Artisan Ceramic Vase',
+    imageUrl: unsplashImage('photo-1578500494198-246f612d3b3d'),
     category: 'Home',
     condition: 'New',
     description: 'A hand-finished ceramic vase from a small independent studio.',
@@ -88,6 +96,7 @@ const listings = [
   },
   {
     title: 'Demo · Designer Desk Chair',
+    imageUrl: unsplashImage('photo-1503602642458-232111445657'),
     category: 'Home',
     condition: 'Good',
     description: 'An ergonomic designer chair offered in a reverse auction.',
@@ -101,6 +110,7 @@ const listings = [
   },
   {
     title: 'Demo · Retro Portable Typewriter',
+    imageUrl: unsplashImage('reserve/LJIZlzHgQ7WPSh5KVTCB_Typewriter.jpg'),
     category: 'Collectibles',
     condition: 'Good',
     description: 'A compact mechanical typewriter with a clean, classic profile.',
@@ -113,6 +123,7 @@ const listings = [
   },
   {
     title: 'Demo · Handwoven Leather Satchel',
+    imageUrl: unsplashImage('photo-1605733513597-a8f8341084e6'),
     category: 'Fashion',
     condition: 'Good',
     description: 'A sturdy handwoven leather carryall with a naturally aged finish.',
@@ -125,6 +136,7 @@ const listings = [
   },
   {
     title: 'Demo · Art Deco Desk Clock',
+    imageUrl: unsplashImage('photo-1415604934674-561df9abf539'),
     category: 'Collectibles',
     condition: 'Fair',
     description: 'A geometric Art Deco clock, offered through private sealed bids.',
@@ -137,6 +149,7 @@ const listings = [
   },
   {
     title: 'Demo · Classic Vinyl Turntable',
+    imageUrl: unsplashImage('photo-1616714109948-c74fe5029a4d'),
     category: 'Electronics',
     condition: 'Good',
     description: 'A classic belt-drive turntable for a warm analog listening setup.',
@@ -149,6 +162,7 @@ const listings = [
   },
   {
     title: 'Demo · Silver Filigree Pendant',
+    imageUrl: unsplashImage('photo-1588444968576-f8fe92ce56fd'),
     category: 'Fashion',
     condition: 'New',
     description: 'A detailed filigree pendant with a refined, lightweight setting.',
@@ -161,6 +175,7 @@ const listings = [
   },
   {
     title: "Demo · Collector's Edition Globe",
+    imageUrl: unsplashImage('photo-1593632717071-218c1d85c663'),
     category: 'Home',
     condition: 'Like new',
     description: 'A decorative globe with a warm finish and finely printed map details.',
@@ -173,6 +188,7 @@ const listings = [
   },
   {
     title: 'Demo · Oak Writing Desk',
+    imageUrl: unsplashImage('photo-1497366754035-f200968a6e72'),
     category: 'Home',
     condition: 'Good',
     description: 'A compact oak writing desk with a generous work surface.',
@@ -186,6 +202,7 @@ const listings = [
   },
   {
     title: 'Demo · Studio Desk Microphone',
+    imageUrl: unsplashImage('photo-1531651008558-ed1740375b39'),
     category: 'Electronics',
     condition: 'Like new',
     description: 'A clear-sounding studio microphone for home recording and streaming.',
@@ -199,6 +216,7 @@ const listings = [
   },
   {
     title: 'Demo · Hand-painted Ceramic Bowl',
+    imageUrl: unsplashImage('photo-1567763745030-bfe9c51bec27'),
     category: 'Home',
     condition: 'New',
     description: 'A hand-painted serving bowl with a one-of-a-kind glaze pattern.',
@@ -212,6 +230,7 @@ const listings = [
   },
   {
     title: 'Demo · Brass Floor Lamp',
+    imageUrl: unsplashImage('photo-1759647020559-2f91a4290ae4'),
     category: 'Home',
     condition: 'Good',
     description: 'A sculptural brass floor lamp with a soft ambient shade.',
@@ -225,6 +244,7 @@ const listings = [
   },
   {
     title: 'Demo · Mechanical Wristwatch',
+    imageUrl: unsplashImage('photo-1547996160-81dfa63595aa'),
     category: 'Fashion',
     condition: 'Like new',
     description: 'A finely detailed mechanical watch offered as a sealed-bid lot.',
@@ -238,6 +258,7 @@ const listings = [
   },
   {
     title: 'Demo · Retro Game Console',
+    imageUrl: unsplashImage('photo-1606144042614-b2417e99c4e3'),
     category: 'Electronics',
     condition: 'Good',
     description: 'A nostalgic console bundle, tested and ready for a new collection.',
@@ -251,6 +272,7 @@ const listings = [
   },
   {
     title: 'Demo · Wool Lounge Chair',
+    imageUrl: unsplashImage('photo-1580480055273-228ff5388ef8'),
     category: 'Home',
     condition: 'Fair',
     description: 'A comfortable lounge chair with a textured wool upholstery.',
@@ -264,6 +286,7 @@ const listings = [
   },
   {
     title: 'Demo · Abstract Canvas Artwork',
+    imageUrl: unsplashImage('photo-1579783902614-a3fb3927b6a5'),
     category: 'Art',
     condition: 'New',
     description: 'An expressive abstract canvas from an independent artist.',
@@ -304,8 +327,14 @@ const createListing = async (seller, buyers, listing) => {
       condition: listing.condition,
       quantity: 1,
       basePrice: listing.startingBid,
-      images: ['uploads/auction.jpg'],
+      images: [listing.imageUrl],
     });
+  } else if (
+    listing.imageUrl &&
+    (!product.images?.length || product.images[0] === 'uploads/auction.jpg')
+  ) {
+    product.images = [listing.imageUrl];
+    await product.save();
   }
 
   let auction = await Auction.findOne({ sellerId: seller._id, productId: product._id });

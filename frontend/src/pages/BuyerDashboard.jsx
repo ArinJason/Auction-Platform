@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import API, { getAssetUrl } from "../api";
+import API from "../api";
+import { getProductImageUrl } from "../productImages";
 import "./BuyerDashboard.css";
 import ProfileGreeting from "../ProfileGreeting";
 import LogoutButton from "../LogoutButton";
@@ -75,11 +76,7 @@ const BuyerDashboard = () => {
       ? auction.highestBid
       : auction?.startingBid ?? auction?.reservePrice;
 
-  const getImageUrl = (auction) => {
-    const image = auction?.productId?.images?.[0];
-    if (!image) return null;
-    return getAssetUrl(image);
-  };
+  const getImageUrl = (auction) => getProductImageUrl(auction?.productId);
 
   const activeBids = [];
   const activeAuctionIds = new Set();
@@ -305,11 +302,15 @@ const BuyerDashboard = () => {
           <div className="auction-grid">
             {recommendedAuctions.map((auction) => (
             <div className="auction-card" key={auction._id}>
-              {getImageUrl(auction) ? (
-                <img className="image-placeholder" src={getImageUrl(auction)} alt={getAuctionTitle(auction)} />
-              ) : (
-                <div className="image-placeholder">No image available</div>
-              )}
+              <img
+                className="image-placeholder"
+                src={getImageUrl(auction)}
+                alt={getAuctionTitle(auction)}
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
               <h4>{getAuctionTitle(auction)}</h4>
               <p>Current bid: {formatPrice(getCurrentBid(auction))}</p>
               <p>Ends: {auction.endTime ? new Date(auction.endTime).toLocaleString() : "Not specified"}</p>

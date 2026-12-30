@@ -34,5 +34,6 @@ npm run build
 npm run lint
 ```
 
-See the repository [README](../README.md) for backend setup, demo data, auction
-rules, and deployment configuration.
+See the repository [README](../README.md) for backend setup, the full demo
+account list and review walkthrough, auction rules, and deployment
+configuration.

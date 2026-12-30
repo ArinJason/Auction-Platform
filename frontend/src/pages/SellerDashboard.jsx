@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import API, { getAssetUrl } from "../api";
+import API from "../api";
+import { getProductImageUrl } from "../productImages";
 import "./SellerDashboard.css";
 import ProfileGreeting from "../ProfileGreeting";
 import LogoutButton from "../LogoutButton";
@@ -275,11 +276,10 @@ const SellerDashboard = () => {
             </thead>
             <tbody>
               {listings.map((item) => {
-                const image = item.images?.[0];
-                const imageUrl = image ? getAssetUrl(image) : null;
+                const imageUrl = getProductImageUrl(item);
                 return (
                   <tr key={item._id}>
-                    <td><div className="inventory-product">{imageUrl ? <img src={imageUrl} alt="" /> : <span className="inventory-thumb">AX</span>}<div><strong>{displayValue(item.title)}</strong><small>{displayValue(item.condition)}</small></div></div></td>
+                    <td><div className="inventory-product"><img src={imageUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} /><div><strong>{displayValue(item.title)}</strong><small>{displayValue(item.condition)}</small></div></div></td>
                     <td>{displayValue(item.category)}</td>
                     <td><span className={`stock-pill ${Number(item.quantity) <= 0 ? "out-of-stock" : ""}`}>{item.quantity ?? 0} {Number(item.quantity) === 1 ? "unit" : "units"}</span></td>
                     <td>{displayCurrency(item.basePrice)}</td>

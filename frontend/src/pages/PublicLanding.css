@@ -166,7 +166,7 @@
   border-radius: 6px;
   background: var(--surface-soft);
   color: var(--muted);
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .landing .auction-card h4 {
@@ -252,18 +252,24 @@
   display: flex;
   min-height: 88px;
   align-items: center;
+  justify-content: space-between;
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
+  text-decoration: none;
   transition: border-color 160ms ease, background 160ms ease;
 }
 
 .landing .category:hover {
   border-color: #c9c4b8;
   background: #faf8f2;
+}
+
+.landing .category > span:last-child {
+  color: var(--accent);
 }
 
 .landing .why {

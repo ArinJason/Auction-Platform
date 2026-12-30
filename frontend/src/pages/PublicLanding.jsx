@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import API, { getAssetUrl } from "../api";
+import API from "../api";
+import { AUCTION_HERO_IMAGE_URL, getProductImageUrl } from "../productImages";
 import "./PublicLanding.css";
 import { Link } from "react-router-dom";
 import ProfileGreeting from "../ProfileGreeting";
@@ -27,14 +28,7 @@ const PublicLanding = () => {
     fetchAuctions();
   }, []);
 
-  // Use the actual product image when available.
-  const getImageUrl = (auction) => {
-    const image = auction.productId?.images?.[0];
-
-    if (!image) return null;
-
-    return getAssetUrl(image);
-  };
+  const getImageUrl = (auction) => getProductImageUrl(auction.productId);
 
   const getProductTitle = (auction) =>
     auction.productId?.title || "Untitled Auction";
@@ -60,18 +54,15 @@ const PublicLanding = () => {
 
     return (
       <div className="auction-card" key={auction._id}>
-        {imageUrl ? (
-          <img
-            className="auction-image"
-            src={imageUrl}
-            alt={getProductTitle(auction)}
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        ) : (
-          <div className="image-placeholder">No image available</div>
-        )}
+        <img
+          className="auction-image"
+          src={imageUrl}
+          alt={getProductTitle(auction)}
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
 
         <h4>{getProductTitle(auction)}</h4>
 
@@ -94,6 +85,11 @@ const PublicLanding = () => {
   };
 
   const activeAuctions = auctions.filter((auction) => auction.status === "active");
+  const categories = [...new Set(
+    activeAuctions
+      .map((auction) => auction.productId?.category)
+      .filter(Boolean)
+  )].sort((left, right) => left.localeCompare(right));
 
   const featuredAuction =
     activeAuctions.find((auction) => auction.featured) || activeAuctions[0];
@@ -135,7 +131,7 @@ const PublicLanding = () => {
       <section className="hero">
         <div className="banner">
           <img
-            src={getAssetUrl("uploads/auction.jpg")}
+            src={AUCTION_HERO_IMAGE_URL}
             alt="AuctionX Banner"
           />
         </div>
@@ -191,17 +187,18 @@ const PublicLanding = () => {
       <section className="categories">
         <h3>Popular Categories</h3>
         <div className="category-grid">
-          {[...new Set(
-            activeAuctions
-              .map((auction) => auction.productId?.category)
-              .filter(Boolean)
-          )].slice(0, 4).map((category) => (
-            <div className="category" key={category}>
-              {category}
-            </div>
+          {categories.map((category) => (
+            <Link
+              className="category"
+              key={category}
+              to={`/auctions?category=${encodeURIComponent(category)}`}
+            >
+              <span>{category}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
           ))}
 
-          {activeAuctions.every((auction) => !auction.productId?.category) && (
+          {!categories.length && (
             <p>No categories available yet.</p>
           )}
         </div>

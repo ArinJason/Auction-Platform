@@ -78,6 +78,43 @@
   outline: 3px solid rgb(163 122 77 / 13%);
 }
 
+.listing-image-preview {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fbfaf6;
+}
+
+.listing-image-preview img {
+  display: block;
+  width: 104px;
+  height: 78px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #efede5;
+}
+
+.listing-image-preview div {
+  display: grid;
+  gap: 5px;
+}
+
+.listing-image-preview strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.listing-image-preview span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .add-listing .listing-form input[type="checkbox"] {
   width: 15px;
   height: 15px;

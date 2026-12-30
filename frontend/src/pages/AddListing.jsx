@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import API from "../api";
+import { getCategoryImageUrl, getProductImageUrl } from "../productImages";
 import "./AddListing.css";
 import LogoutButton from "../LogoutButton";
 
@@ -167,8 +168,28 @@ const AddListing = () => {
                 <textarea name="description" value={formData.description} onChange={handleChange} rows="4" maxLength="2000" placeholder="Share the details bidders will want to know." />
               </label>
               <label className="field-wide">Image URL
-                <input name="imageUrl" type="url" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/item-photo.jpg" />
+                <input name="imageUrl" type="url" value={formData.imageUrl} onChange={handleChange} placeholder="https://images.unsplash.com/photo-..." />
               </label>
+              <div className="listing-image-preview field-wide">
+                <img
+                  src={formData.imageUrl.trim()
+                    ? getProductImageUrl({ images: [formData.imageUrl.trim()], category: formData.category })
+                    : getCategoryImageUrl(formData.category)}
+                  alt={formData.title ? `Preview of ${formData.title}` : "Listing image preview"}
+                  onError={(event) => {
+                    const fallback = getCategoryImageUrl(formData.category);
+                    if (event.currentTarget.src === fallback) {
+                      event.currentTarget.style.display = "none";
+                    } else {
+                      event.currentTarget.src = fallback;
+                    }
+                  }}
+                />
+                <div>
+                  <strong>Listing photo preview</strong>
+                  <span>Paste a public image URL to preview it. Category imagery is used until then.</span>
+                </div>
+              </div>
               <label>Available quantity <span>*</span>
                 <input name="quantity" type="number" min="1" step="1" value={formData.quantity} onChange={handleChange} required />
               </label>
