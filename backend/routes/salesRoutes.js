@@ -6,14 +6,22 @@ const Auction = require('../models/Auction'); // assuming you track earnings via
 // Earnings overview
 router.get('/earnings', authMiddleware, async (req, res) => {
   try {
-    // Example: sum of winning bids for seller’s closed auctions
-    const total = await Auction.aggregate([
-      { $match: { sellerId: req.user._id, status: 'closed' } },
-      { $group: { _id: null, total: { $sum: "$highestBid" } } }
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const [total, monthly] = await Promise.all([
+      Auction.aggregate([
+        { $match: { sellerId: req.user._id, status: 'closed' } },
+        { $group: { _id: null, total: { $sum: '$highestBid' } } }
+      ]),
+      Auction.aggregate([
+        { $match: { sellerId: req.user._id, status: 'closed', updatedAt: { $gte: monthStart } } },
+        { $group: { _id: null, total: { $sum: '$highestBid' } } }
+      ])
     ]);
 
     res.json({
-      monthly: null,
+      monthly: monthly[0]?.total || 0,
       total: total[0]?.total || 0
     });
   } catch (err) {

@@ -6,9 +6,15 @@ MongoDB, and Mongoose backend.
 ## Features
 
 - Buyer and seller registration and login
+- Traditional auctions (offers meet or exceed the opening price and outbid the current high)
+- Reverse auctions (offers start at or below the opening ceiling; the lowest offer wins)
+- Sealed auctions (one private offer per buyer; competing offers are never shown publicly)
+- Buyer dashboard with a chronological bid log and bid-progression chart
+- Seller inventory management with product create, read, update, delete, and stock tracking
 - Auction listing, bidding, and seller auction management
 - Auction winner selection when an auction is ended or reaches its end time
-- Buyer dashboard with won-auction notifications
+- Optional auction-win email notifications through Brevo's transactional email API
+- Server-side validation for bid amounts, auction timing, auction ownership, and inventory
 
 ## Requirements
 
@@ -37,6 +43,19 @@ MongoDB, and Mongoose backend.
 
    The API listens on port `5000` by default.
 
+   To populate a local MongoDB database with review content, run this from
+   `backend` in a separate terminal:
+
+   ```powershell
+   node scripts\seedDemoData.js
+   ```
+
+   The seed includes twenty listings (ten per seller), examples of all three
+   auction formats, competing offers, completed sale history, five buyers, and
+   two sellers. Every buyer has bid activity. The command refuses non-local
+   MongoDB hosts and prints credentials only for accounts it creates.
+   Rerunning it preserves existing demo-account passwords.
+
 3. In a second terminal, install and start the frontend:
 
    ```powershell
@@ -47,6 +66,28 @@ MongoDB, and Mongoose backend.
 
    The frontend uses the API at `http://localhost:5000/api` by default.
    `frontend/.env.example` documents the optional `VITE_API_URL` override.
+
+## Email notifications
+
+The backend sends an auction-win notification using Brevo when a winning bid is
+selected. Configure `BREVO_API_KEY` and a verified `BREVO_SENDER_EMAIL` in
+`backend/.env` or the deployment environment. `BREVO_SENDER_NAME` is optional.
+Email delivery is skipped with a server warning if Brevo is not configured;
+auction closing is not blocked by an email-provider failure. Never commit API
+keys or local `.env` files.
+
+## Auction and inventory rules
+
+- Traditional first bids must be at least the opening price; later bids must
+  exceed the current high by the configured increment.
+- Reverse first bids cannot exceed the opening ceiling; later bids must
+  undercut the current low by the configured increment. The lowest offer wins.
+- Sealed auctions accept one offer per buyer. Offers and offer amounts are not
+  exposed by public auction or bid-history endpoints.
+- Only buyers can bid, sellers cannot bid on their own listings, and bids must
+  be positive finite amounts placed while the auction is active.
+- Sellers can update inventory they own. Products with bid history cannot be
+  deleted; unbid auctions are removed with their product.
 
 ## Deploy with Netlify and Render
 

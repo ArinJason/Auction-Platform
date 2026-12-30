@@ -1,21 +1,16 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import API from "../api"; // use your axios instance with interceptor
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "./LoginRegister.css";
 import LogoutButton from "../LogoutButton";
 
 const Login = () => {
-  const [formData, setFormData] = useState({ email: "", password: "" });
-  const [message, setMessage] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
-
-  useEffect(() => {
-    const queryMessage = new URLSearchParams(location.search).get("message");
-    if (queryMessage) {
-      setMessage(queryMessage);
-    }
-  }, [location.search]);
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [message, setMessage] = useState(
+    () => new URLSearchParams(location.search).get("message") || ""
+  );
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

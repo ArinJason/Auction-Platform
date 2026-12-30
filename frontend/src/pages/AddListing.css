@@ -1,48 +1,435 @@
 .add-listing {
-  padding: 20px;
-  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 0 0 40px;
+  background:
+    radial-gradient(ellipse at 86% 0%, rgb(226 218 201 / 20%), transparent 34rem),
+    var(--page);
 }
 
-.header {
+.add-listing > .header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.add-listing > .header nav {
+  margin-left: auto;
+}
+
+.add-listing .listing-form {
   display: flex;
-  justify-content: space-between;
-  background: #222;
-  color: white;
-  padding: 10px 20px;
+  width: min(760px, calc(100% - 36px));
+  flex-direction: column;
+  margin: clamp(24px, 5vw, 52px) auto;
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.listing-form {
-  background: #f9f9f9;
-  padding: 20px;
-  margin: 20px 0;
-  border-radius: 8px;
+.add-listing .listing-form h2 {
+  margin: 26px 0 4px;
+  padding-top: 21px;
+  border-top: 1px solid #eeece5;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 550;
 }
 
-.listing-form h2 {
-  margin-top: 20px;
-  color: black;
+.add-listing .listing-form h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
-.listing-form label {
+.add-listing .listing-form label {
   display: block;
-  margin-top: 10px;
-  font-weight: bold;
-  color: black;
+  margin-top: 14px;
+  color: #484b46;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.listing-form input,
-.listing-form select,
-.listing-form textarea {
+.add-listing .listing-form input:not([type="checkbox"], [type="file"]),
+.add-listing .listing-form select,
+.add-listing .listing-form textarea {
   width: 100%;
-  padding: 8px;
-  margin-top: 5px;
+  min-height: 43px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffefa;
+  color: var(--ink);
+  font-size: 13px;
 }
 
-button {
-  margin-top: 20px;
-  padding: 10px 15px;
-  background: #222;
-  color: white;
-  border: none;
+.add-listing .listing-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.add-listing .listing-form input:focus,
+.add-listing .listing-form select:focus,
+.add-listing .listing-form textarea:focus {
+  border-color: var(--accent);
+  outline: 3px solid rgb(163 122 77 / 13%);
+}
+
+.add-listing .listing-form input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0 8px 0 0;
+  accent-color: var(--dark);
+  vertical-align: middle;
+}
+
+.add-listing .listing-form label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+
+.add-listing .listing-form button[type="submit"] {
+  min-height: 46px;
+  margin-top: 25px;
+  padding: 11px 16px;
+  border: 1px solid var(--dark);
+  border-radius: 6px;
+  background: var(--dark);
+  color: #fff;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.add-listing .listing-form button[type="submit"]:hover {
+  background: #353a37;
+}
+
+.add-listing .listing-form .note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.add-listing footer {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .add-listing > .header nav {
+    margin-left: 0;
+  }
+}
+
+.add-listing-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.add-listing-brand span {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+
+.listing-layout {
+  display: grid;
+  width: min(1190px, calc(100% - 48px));
+  grid-template-columns: minmax(230px, 0.55fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 66px);
+  margin: 0 auto;
+  padding: clamp(35px, 6vw, 70px) 0;
+}
+
+.listing-intro {
+  position: sticky;
+  top: 35px;
+  padding-top: 8px;
+}
+
+.listing-back {
+  display: inline-block;
+  margin-bottom: 48px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.listing-intro h1 {
+  margin: 0 0 15px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.06;
+}
+
+.listing-intro > p:not(.seller-eyebrow) {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.seller-eyebrow {
+  margin: 0 0 11px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.listing-tip {
+  display: flex;
+  gap: 12px;
+  margin-top: 34px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: rgb(255 254 250 / 75%);
+}
+
+.listing-tip > span {
+  color: var(--accent);
+}
+
+.listing-tip strong {
+  font-size: 12px;
+}
+
+.listing-tip p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.add-listing .listing-form {
+  width: 100%;
+  margin: 0;
+  padding: clamp(22px, 4vw, 38px);
+}
+
+.listing-form-heading h2 {
+  margin: 0 0 6px;
+  font-size: 23px;
+}
+
+.listing-form-heading > p:last-child {
+  margin: 0;
+  font-size: 12px;
+}
+
+.listing-form-heading > p:last-child span,
+.listing-form label > span {
+  color: #a65343;
+}
+
+.listing-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.listing-form .field-wide {
+  grid-column: 1 / -1;
+}
+
+.listing-form .listing-field-grid label {
+  margin-top: 17px;
+}
+
+.listing-form .listing-field-grid input,
+.listing-form .listing-field-grid select,
+.listing-form .listing-field-grid textarea,
+.listing-form > label select {
+  display: block;
+}
+
+.listing-form .listing-divider {
+  height: 1px;
+  margin: 29px 0;
+  background: var(--line);
+}
+
+.listing-form > .listing-form-heading + .listing-field-grid {
+  margin-top: 10px;
+}
+
+.listing-form > label.field-wide {
+  margin-top: 18px;
+}
+
+.listing-form .auction-guidance {
+  margin: 9px 0 0;
+  padding: 11px 13px;
+  border-radius: 5px;
+  background: #f5f2ea;
+  font-size: 12px;
+}
+
+.listing-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.listing-options label {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0 !important;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fcfbf7;
+}
+
+.listing-options input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--dark);
+}
+
+.listing-options span {
+  display: grid;
+  gap: 3px;
+}
+
+.listing-options strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.listing-options small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.listing-form .listing-message {
+  padding: 11px 13px;
+  border: 1px solid #e8d2cd;
+  border-radius: 5px;
+  background: #f7eeeb;
+  color: #966056;
+  font-size: 12px;
+}
+
+.listing-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.listing-submit-row a,
+.listing-success .secondary-action {
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.listing-submit-row button,
+.listing-success button {
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid var(--dark);
+  border-radius: 5px;
+  background: var(--dark);
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.listing-submit-row button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.listing-success {
+  display: grid;
+  min-height: 390px;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.listing-success-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: #e8efe7;
+  color: #557656;
+}
+
+.listing-success h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+}
+
+.listing-success > p:not(.seller-eyebrow) {
+  font-size: 13px;
+}
+
+.listing-success > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.listing-success .secondary-action {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .listing-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .listing-intro {
+    position: static;
+  }
+
+  .listing-back {
+    margin-bottom: 24px;
+  }
+
+  .listing-tip {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .listing-layout {
+    width: calc(100% - 30px);
+    padding-top: 28px;
+  }
+
+  .listing-field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .listing-form .field-wide {
+    grid-column: auto;
+  }
 }

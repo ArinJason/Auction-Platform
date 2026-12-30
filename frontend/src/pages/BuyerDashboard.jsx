@@ -12,16 +12,17 @@ const BuyerDashboard = () => {
   const [error, setError] = useState("");
   const [selectedWonAuction, setSelectedWonAuction] = useState(null);
   const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+  const currentRole = currentUser?.role;
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentRole) {
       navigate("/login");
       return;
     }
 
-    if (currentUser.role !== "buyer") {
-      navigate(currentUser.role === "seller" ? "/seller-dashboard" : "/login");
+    if (currentRole !== "buyer") {
+      navigate(currentRole === "seller" ? "/seller-dashboard" : "/login");
       return;
     }
 
@@ -62,7 +63,7 @@ const BuyerDashboard = () => {
       mounted = false;
       clearInterval(notificationRefresh);
     };
-  }, [currentUser?.role, navigate]);
+  }, [currentRole, navigate]);
 
   const formatPrice = (amount) =>
     amount == null ? "Not available" : `₹${Number(amount).toLocaleString("en-IN")}`;
@@ -112,6 +113,19 @@ const BuyerDashboard = () => {
   const recommendedAuctions = activeAuctions
     .filter((auction) => !activeAuctionIds.has(auction._id))
     .slice(0, 3);
+  const bidHistory = [...bids]
+    .filter((bid) => Number.isFinite(Number(bid.bidAmount)))
+    .sort((left, right) => new Date(left.createdAt) - new Date(right.createdAt));
+  const bidAmounts = bidHistory.map((bid) => Number(bid.bidAmount));
+  const lowestBid = bidAmounts.length ? Math.min(...bidAmounts) : 0;
+  const highestBid = bidAmounts.length ? Math.max(...bidAmounts) : 1;
+  const bidTrendPoints = bidHistory.map((bid, index) => {
+    const x = bidHistory.length === 1 ? 320 : 24 + (index / (bidHistory.length - 1)) * 592;
+    const y = 172 - ((Number(bid.bidAmount) - lowestBid) / Math.max(highestBid - lowestBid, 1)) * 132;
+    return `${x},${y}`;
+  }).join(" ");
+  const formatAuctionType = (type) =>
+    (type || "traditional").replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   return (
     <div className="dashboard">
@@ -131,11 +145,18 @@ const BuyerDashboard = () => {
 
       {/* Welcome + Summary */}
       <section className="summary">
-        <h2>Welcome back, {currentUser?.name || "Buyer"}</h2>
+        <div className="dashboard-welcome">
+          <div>
+            <p className="dashboard-eyebrow">YOUR AUCTION DESK</p>
+            <h2>Welcome back, {currentUser?.name || "Buyer"}</h2>
+            <p>Keep an eye on your offers and discover what’s moving.</p>
+          </div>
+          <Link className="dashboard-primary-link" to="/auctions">Explore live auctions <span aria-hidden="true">↗</span></Link>
+        </div>
         <div className="summary-boxes">
-          <div className="box">Active auctions bid on: {activeBids.length}</div>
-          <div className="box">Auctions won: {wonAuctions.length}</div>
-          <div className="box">Bids placed: {bids.length}</div>
+          <div className="box"><span>Active auctions</span><strong>{activeBids.length}</strong><small>you’re bidding on</small></div>
+          <div className="box"><span>Auction wins</span><strong>{wonAuctions.length}</strong><small>won items</small></div>
+          <div className="box"><span>Total bids</span><strong>{bids.length}</strong><small>offers placed</small></div>
         </div>
       </section>
 
@@ -173,10 +194,10 @@ const BuyerDashboard = () => {
               <div>
                 <h4>{getAuctionTitle(bid.auctionId)}</h4>
                 <p>Your bid: {formatPrice(bid.bidAmount)}</p>
-                <p>Current bid: {formatPrice(getCurrentBid(bid.auctionId))}</p>
+                <p>{bid.auctionId?.auctionType === "sealed" ? "Other offers are sealed" : bid.auctionId?.auctionType === "reverse" ? "Current lowest bid" : "Current highest bid"}: {bid.auctionId?.auctionType === "sealed" ? "Hidden" : formatPrice(getCurrentBid(bid.auctionId))}</p>
               </div>
               <button type="button" onClick={() => navigate(`/auctions/${bid.auctionId._id}`)}>
-                Increase Bid
+                {bid.auctionId?.auctionType === "sealed" ? "View offer" : bid.auctionId?.auctionType === "reverse" ? "Improve offer" : "Increase bid"}
               </button>
             </div>
           ))}
@@ -202,6 +223,75 @@ const BuyerDashboard = () => {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="bid-history-section" id="bid-history" aria-labelledby="bid-history-title">
+        <div className="bid-history-heading">
+          <div>
+            <p className="dashboard-eyebrow">YOUR ACTIVITY</p>
+            <h3 id="bid-history-title">Bid history</h3>
+            <p>A timeline of the offers you’ve placed, from first bid to latest.</p>
+          </div>
+          <span className="history-count">{bidHistory.length} {bidHistory.length === 1 ? "bid" : "bids"}</span>
+        </div>
+        {loading ? (
+          <p>Loading your bid history…</p>
+        ) : error ? (
+          <p role="alert">{error}</p>
+        ) : bidHistory.length === 0 ? (
+          <div className="bid-history-empty">
+            <span aria-hidden="true">↗</span>
+            <p>Your bid timeline will appear here after your first offer.</p>
+            <Link to="/auctions">Browse auctions</Link>
+          </div>
+        ) : (
+          <>
+            <div className="bid-trend-card">
+              <div className="bid-trend-labels">
+                <span>Bid progression</span>
+                <strong>{formatPrice(bidHistory[bidHistory.length - 1].bidAmount)}</strong>
+              </div>
+              <svg className="bid-trend-chart" viewBox="0 0 640 190" role="img" aria-label="Chart showing your bid amounts over time">
+                <line x1="24" y1="172" x2="616" y2="172" />
+                <line x1="24" y1="106" x2="616" y2="106" />
+                <line x1="24" y1="40" x2="616" y2="40" />
+                {bidHistory.length > 1 && <polyline points={bidTrendPoints} />}
+                {bidHistory.map((bid, index) => {
+                  const x = bidHistory.length === 1 ? 320 : 24 + (index / (bidHistory.length - 1)) * 592;
+                  const y = 172 - ((Number(bid.bidAmount) - lowestBid) / Math.max(highestBid - lowestBid, 1)) * 132;
+                  return <circle key={bid._id} cx={x} cy={y} r="4.5"><title>{formatPrice(bid.bidAmount)}</title></circle>;
+                })}
+              </svg>
+              <div className="bid-trend-dates">
+                <span>{new Date(bidHistory[0].createdAt).toLocaleDateString()}</span>
+                <span>{new Date(bidHistory[bidHistory.length - 1].createdAt).toLocaleDateString()}</span>
+              </div>
+            </div>
+            <div className="bid-history-table-wrap">
+              <table className="bid-history-table">
+                <thead>
+                  <tr><th>Item</th><th>Auction</th><th>Your offer</th><th>Placed</th><th>Outcome</th><th /></tr>
+                </thead>
+                <tbody>
+                  {[...bidHistory].reverse().map((bid) => {
+                    const auction = bid.auctionId;
+                    const auctionTitle = getAuctionTitle(auction);
+                    return (
+                      <tr key={bid._id}>
+                        <td><strong>{auctionTitle}</strong></td>
+                        <td><span className="bid-type-pill">{formatAuctionType(auction?.auctionType)}</span></td>
+                        <td className="history-amount">{formatPrice(bid.bidAmount)}</td>
+                        <td>{bid.createdAt ? new Date(bid.createdAt).toLocaleString() : "—"}</td>
+                        <td><span className={`bid-outcome ${bid.isWinningBid ? "is-winning" : auction?.status === "closed" ? "is-closed" : "is-live"}`}>{bid.isWinningBid ? "Won" : auction?.status === "closed" ? "Closed" : "In progress"}</span></td>
+                        <td>{auction?._id && <Link to={`/auctions/${auction._id}`}>View</Link>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </section>
 
       {/* Recommended Auctions */}

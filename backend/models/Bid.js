@@ -14,7 +14,7 @@ const bidSchema = new mongoose.Schema({
   bidAmount: {
     type: Number,
     required: true,
-    min: 1 // prevent zero/negative bids
+    validate: (value) => Number.isFinite(value) && value > 0
   },
   isWinningBid: {
     type: Boolean,

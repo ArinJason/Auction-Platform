@@ -60,9 +60,22 @@ const AuctionDetails = () => {
   const imageUrl = getAssetUrl(image);
 
   const currentBid =
-    auction.highestBid ??
-    auction.startingBid ??
-    auction.reservePrice;
+    Number(auction.highestBid) > 0
+      ? auction.highestBid
+      : auction.startingBid ?? auction.reservePrice;
+  const auctionType = (auction.auctionType || "traditional").toLowerCase();
+  const isReverseAuction = auctionType.includes("reverse");
+  const isSealedAuction = auctionType.includes("sealed");
+  const hasPublicBids = Number(auction.bidCount) > 0;
+  const bidStep = Number(auction.bidIncrement) > 0 ? Number(auction.bidIncrement) : 1;
+  const startingAmount = Number(auction.startingBid ?? auction.reservePrice ?? 0);
+  const bidFloor = Number(auction.highestBid) > 0
+    ? Number(auction.highestBid) + bidStep
+    : startingAmount;
+  const reverseCeiling = Number(auction.highestBid) > 0
+    ? Number(auction.highestBid) - bidStep
+    : startingAmount;
+  const formatPrice = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
 
   const handlePlaceBidClick = () => {
     const token = localStorage.getItem("token");
@@ -84,9 +97,22 @@ const AuctionDetails = () => {
 
   const handleBidSubmit = async (e) => {
     e.preventDefault();
+    const amount = Number(bidAmount);
 
-    if (!bidAmount || Number(bidAmount) <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       setBidMessage("Please enter a valid bid amount.");
+      return;
+    }
+    if (isSealedAuction && amount < startingAmount) {
+      setBidMessage(`Your sealed offer must be at least ${formatPrice(startingAmount)}.`);
+      return;
+    }
+    if (!isSealedAuction && !isReverseAuction && amount < bidFloor) {
+      setBidMessage(`Your bid must be at least ${formatPrice(bidFloor)}.`);
+      return;
+    }
+    if (isReverseAuction && amount > reverseCeiling) {
+      setBidMessage(`A reverse bid must be no more than ${formatPrice(reverseCeiling)}.`);
       return;
     }
 
@@ -169,7 +195,7 @@ const AuctionDetails = () => {
           </p>
 
           <div className="auction-price-box">
-            <p>Current Highest Bid</p>
+            <p>{isSealedAuction ? "Sealed auction · starting price" : !hasPublicBids ? "Starting price" : isReverseAuction ? "Current lowest bid" : "Current highest bid"}</p>
             <h2>
               {currentBid != null
                 ? `₹${Number(currentBid).toLocaleString("en-IN")}`
@@ -185,7 +211,7 @@ const AuctionDetails = () => {
           </div>
           <div className="auction-detail-row">
             <span>Auction Type</span>
-            <strong>{auction.auctionType || "Standard"}</strong>
+            <strong>{auctionType.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}</strong>
           </div>
 
           <div className="auction-detail-row">
@@ -215,39 +241,43 @@ const AuctionDetails = () => {
             </strong>
           </div>
 
-          {!["closed"].includes(auction.status) && (
+          {auction.status === "active" && (
             <>
               <button
                 className="place-bid-button"
                 onClick={handlePlaceBidClick}
               >
-                Place a Bid
+                {isSealedAuction ? "Submit sealed offer" : isReverseAuction ? "Place reverse bid" : "Place a bid"}
               </button>
 
               {showBidForm && (
                 <form className="bid-form" onSubmit={handleBidSubmit}>
-                  <label htmlFor="bidAmount">Your Bid</label>
+                  <div className="bid-form-heading">
+                    <strong>{isSealedAuction ? "Private offer" : isReverseAuction ? "Your reverse bid" : "Your bid"}</strong>
+                    <span>{isSealedAuction ? "Only you can see your offer before the auction closes." : isReverseAuction ? "Offer below the current low bid to improve your position." : "Your offer must meet the opening price and outbid the current high bid."}</span>
+                  </div>
+                  <label htmlFor="bidAmount">{isSealedAuction ? "Sealed offer amount" : "Amount"}</label>
                   <input
                     id="bidAmount"
                     type="number"
-                    min="1"
-                    step="1"
+                    min={isReverseAuction ? "0.01" : isSealedAuction ? startingAmount : bidFloor}
+                    max={isReverseAuction ? reverseCeiling : undefined}
+                    step="0.01"
+                    required
                     value={bidAmount}
                     onChange={(e) => setBidAmount(e.target.value)}
-                    placeholder="Enter bid amount"
+                    placeholder={isSealedAuction ? "Enter your private offer" : isReverseAuction ? `Maximum ${formatPrice(reverseCeiling)}` : `Minimum ${formatPrice(bidFloor)}`}
                   />
 
-                  <button type="submit" className="submit-bid-button" disabled={submittingBid}>
-                    {submittingBid ? "Submitting..." : "Submit Bid"}
+                  <button type="submit" className="submit-bid-button" disabled={submittingBid || (isReverseAuction && reverseCeiling <= 0)}>
+                    {submittingBid ? "Submitting..." : isSealedAuction ? "Submit private offer" : "Confirm bid"}
                   </button>
 
-                  {bidMessage && (
-                    <p className="bid-message">{bidMessage}</p>
-                  )}
                 </form>
               )}
             </>
           )}
+          {bidMessage && <p className="bid-message" role="status">{bidMessage}</p>}
 
           <Link to="/" className="back-home-link">
             ← Back to Home

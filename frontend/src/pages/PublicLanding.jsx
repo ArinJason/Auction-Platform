@@ -40,13 +40,23 @@ const PublicLanding = () => {
     auction.productId?.title || "Untitled Auction";
 
   const getCurrentBid = (auction) =>
-    auction.highestBid ?? auction.startingBid ?? auction.reservePrice;
+    Number(auction.highestBid) > 0
+      ? auction.highestBid
+      : auction.startingBid ?? auction.reservePrice;
 
   const formatPrice = (price) =>
     price != null ? `₹${Number(price).toLocaleString("en-IN")}` : "Not available";
 
   const renderAuctionCard = (auction) => {
     const imageUrl = getImageUrl(auction);
+    const sealed = auction.auctionType === "sealed";
+    const reverse = auction.auctionType === "reverse";
+    const hasBids = Number(auction.bidCount) > 0;
+    const bidLabel = sealed
+      ? "Private bidding"
+      : hasBids
+        ? reverse ? "Lowest offer" : "Current bid"
+        : "Starting price";
 
     return (
       <div className="auction-card" key={auction._id}>
@@ -65,7 +75,7 @@ const PublicLanding = () => {
 
         <h4>{getProductTitle(auction)}</h4>
 
-        <p>Current Bid: {formatPrice(getCurrentBid(auction))}</p>
+        <p>{bidLabel}: {formatPrice(getCurrentBid(auction))}</p>
 
         <p>
           Ends:{" "}
